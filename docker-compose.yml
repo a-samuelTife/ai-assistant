@@ -9,6 +9,10 @@ services:
       AI_API_KEY: ${AI_API_KEY:-}
       AI_BASE_URL: ${AI_BASE_URL:-https://api.groq.com/openai/v1}
       AI_MODEL: ${AI_MODEL:-}
+      CONNECTOR_URL: http://connector:5000
+    depends_on:
+      connector:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
       interval: 10s
@@ -18,11 +22,10 @@ services:
     mem_limit: 128m
     cpus: 0.5
     restart: unless-stopped
+
   connector:
     build: ./connector
     image: connector:dev
-    ports:
-      - "${CONNECTOR_PORT:?CONNECTOR_PORT is not set}:5000"
     environment:
       PORT: 5000
     healthcheck:
